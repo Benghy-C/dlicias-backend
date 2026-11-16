@@ -1,0 +1,38 @@
+{
+  "configurations": [
+    {
+      "type": "java",
+      "name": "D’licias | PostgreSQL de Windows",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "com.dliciasfastfood.DliciasApplication",
+      "env": {
+        "SPRING_PROFILES_ACTIVE": "dev",
+        "SPRING_DATASOURCE_URL": "jdbc:postgresql://127.0.0.1:5432/dlicias_fast_food",
+        "SPRING_DATASOURCE_USERNAME": "postgres",
+        "DLICIAS_USE_WINDOWS_DB_CREDENTIAL": "true",
+        "APP_RESET_EMPLOYEE_STATUS_ON_START": "false",
+        "PORT": "8080"
+      },
+      "vmArgs": "-Ddlicias.development=true"
+    },
+    {
+      "type": "java",
+      "name": "D’licias | Desarrollo local (Docker PostgreSQL)",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "com.dliciasfastfood.DliciasApplication",
+      "preLaunchTask": "D’licias: iniciar PostgreSQL",
+      "env": {
+        "SPRING_PROFILES_ACTIVE": "local",
+        "SPRING_DATASOURCE_URL": "jdbc:postgresql://127.0.0.1:5434/dlicias_local",
+        "SPRING_DATASOURCE_USERNAME": "dlicias",
+        "SPRING_DATASOURCE_PASSWORD": "dlicias-local-only",
+        "PORT": "8080",
+        "APP_RESET_EMPLOYEE_STATUS_ON_START": "false"
+      },
+      "vmArgs": "-Ddlicias.development=true"
+    }
+  ],
+  "version": "0.2.0"
+}

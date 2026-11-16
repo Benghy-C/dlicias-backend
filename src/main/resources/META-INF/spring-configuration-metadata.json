@@ -1,0 +1,124 @@
+{
+  "properties": [
+    {
+      "name": "app.auth.jwt-secret",
+      "type": "java.lang.String",
+      "description": "Clave de firma de los tokens JWT de clientes y personal."
+    },
+    {
+      "name": "app.employees.reset-on-start",
+      "type": "java.lang.Boolean",
+      "description": "Restablece el estado de los empleados al iniciar el backend."
+    },
+    {
+      "name": "app.frontend.allowed-origins",
+      "type": "java.lang.String",
+      "description": "Orígenes del frontend autorizados por CORS, separados por comas."
+    },
+    {
+      "name": "app.frontend.url",
+      "type": "java.lang.String",
+      "description": "URL base del frontend a la que se vuelve después del pago."
+    },
+    {
+      "name": "app.payments.niubiz-enabled",
+      "type": "java.lang.Boolean",
+      "description": "Habilita el procesamiento de pagos con tarjeta mediante Niubiz."
+    },
+    {
+      "name": "decolecta.api.key",
+      "type": "java.lang.String",
+      "description": "Clave de acceso para las consultas de DNI y RUC a Decolecta."
+    },
+    {
+      "name": "decolecta.reniec.url",
+      "type": "java.lang.String",
+      "description": "URL del servicio de consulta de DNI de Decolecta."
+    },
+    {
+      "name": "decolecta.sunat.ruc.url",
+      "type": "java.lang.String",
+      "description": "URL del servicio de consulta de RUC de Decolecta."
+    },
+    {
+      "name": "entrega.limite-metros",
+      "type": "java.lang.Integer",
+      "description": "Distancia máxima de reparto por ruta, en metros."
+    },
+    {
+      "name": "entrega.local.latitud",
+      "type": "java.lang.Double",
+      "description": "Latitud del local desde el que salen los pedidos."
+    },
+    {
+      "name": "entrega.local.longitud",
+      "type": "java.lang.Double",
+      "description": "Longitud del local desde el que salen los pedidos."
+    },
+    {
+      "name": "entrega.rutas.url",
+      "type": "java.lang.String",
+      "description": "URL base del motor de rutas para calcular la cobertura de reparto."
+    },
+    {
+      "name": "groq.api.key",
+      "type": "java.lang.String",
+      "description": "Clave de acceso a Groq para el asistente del restaurante."
+    },
+    {
+      "name": "groq.api.model",
+      "type": "java.lang.String",
+      "description": "Modelo de Groq que usa el asistente del restaurante."
+    },
+    {
+      "name": "groq.api.url",
+      "type": "java.lang.String",
+      "description": "URL del servicio de conversación de Groq."
+    },
+    {
+      "name": "niubiz.merchant.id",
+      "type": "java.lang.String",
+      "description": "Identificador de comercio asignado por Niubiz."
+    },
+    {
+      "name": "niubiz.password",
+      "type": "java.lang.String",
+      "description": "Contraseña de acceso del comercio a Niubiz."
+    },
+    {
+      "name": "niubiz.url.authorization",
+      "type": "java.lang.String",
+      "description": "URL de Niubiz para autorizar una transacción."
+    },
+    {
+      "name": "niubiz.url.security",
+      "type": "java.lang.String",
+      "description": "URL de Niubiz para obtener el token de seguridad."
+    },
+    {
+      "name": "niubiz.url.session",
+      "type": "java.lang.String",
+      "description": "URL de Niubiz para crear una sesión de pago."
+    },
+    {
+      "name": "niubiz.user",
+      "type": "java.lang.String",
+      "description": "Usuario de acceso del comercio a Niubiz."
+    },
+    {
+      "name": "nubefact.api.ruc",
+      "type": "java.lang.String",
+      "description": "RUC del emisor utilizado para generar los comprobantes."
+    },
+    {
+      "name": "nubefact.api.token.header",
+      "type": "java.lang.String",
+      "description": "Valor de autorización que se envía a Nubefact."
+    },
+    {
+      "name": "nubefact.api.url",
+      "type": "java.lang.String",
+      "description": "URL de Nubefact para el envío de comprobantes."
+    }
+  ]
+}

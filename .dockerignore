@@ -1,0 +1,14 @@
+target/
+.mvn/
+mvnw
+mvnw.cmd
+.git/
+.gitignore
+.gitattributes
+Dockerfile
+.dockerignore
+
+**/.env
+**/.env.*
+**/application-dev.properties
+**/application-dev.yml
