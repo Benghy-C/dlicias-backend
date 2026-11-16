@@ -46,6 +46,49 @@ public class HistorialPedidoResponse {
         return detalles;
     }
 
+    // Datos de entrega, pago y comprobante (se completan después de armar el pedido).
+    private String direccionEntrega;
+    private String referenciaEntrega;
+    private String metodoPago;
+    private String tipoComprobante;
+    private String comprobanteNumero;
+    private String comprobanteUrl;
+
+    public HistorialPedidoResponse conExtras(String direccionEntrega, String referenciaEntrega, String metodoPago,
+            String tipoComprobante, String comprobanteNumero, String comprobanteUrl) {
+        this.direccionEntrega = direccionEntrega;
+        this.referenciaEntrega = referenciaEntrega;
+        this.metodoPago = metodoPago;
+        this.tipoComprobante = tipoComprobante;
+        this.comprobanteNumero = comprobanteNumero;
+        this.comprobanteUrl = comprobanteUrl;
+        return this;
+    }
+
+    public String getDireccionEntrega() {
+        return direccionEntrega;
+    }
+
+    public String getReferenciaEntrega() {
+        return referenciaEntrega;
+    }
+
+    public String getMetodoPago() {
+        return metodoPago;
+    }
+
+    public String getTipoComprobante() {
+        return tipoComprobante;
+    }
+
+    public String getComprobanteNumero() {
+        return comprobanteNumero;
+    }
+
+    public String getComprobanteUrl() {
+        return comprobanteUrl;
+    }
+
     public static class EstadoResponse {
         private final Integer id;
         private final String nombre;

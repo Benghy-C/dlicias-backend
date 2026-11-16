@@ -37,8 +37,11 @@ public class PedidoController {
     private final NiubizClient niubiz;
     private final CoberturaEntregaService cobertura;
 
+    private final com.dliciasfastfood.services.HorarioAtencionService horario;
+
     public PedidoController(PedidoService service, NiubizClient niubiz, CoberturaEntregaService cobertura,
-            AccesoCliente accesoCliente) {
+            AccesoCliente accesoCliente, com.dliciasfastfood.services.HorarioAtencionService horario) {
+        this.horario = horario;
         this.service = service;
         this.niubiz = niubiz;
         this.cobertura = cobertura;
@@ -57,6 +60,11 @@ public class PedidoController {
     public ResponseEntity<Object> crearPedido(@RequestBody CrearPedidoRequest req) {
         accesoCliente.verificarCliente(req.getIdCliente());
         req.setIdEmpleado(null);
+        var estadoHorario = horario.estado();
+        if (!estadoHorario.abierto()) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("horario",
+                    "Estamos cerrados. Atendemos de " + estadoHorario.apertura() + " a " + estadoHorario.cierre()));
+        }
         if (Integer.valueOf(2).equals(req.getIdTipoPago()) && !niubiz.disponible()) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Pago online no disponible");
         }
@@ -116,6 +124,12 @@ public class PedidoController {
     public List<HistorialPedidoResponse> historial(@PathVariable Integer idCliente) {
         accesoCliente.verificarCliente(idCliente);
         return service.historialPorCliente(idCliente);
+    }
+
+    @GetMapping("/datos-frecuentes/{idCliente}")
+    public PedidoService.DatosFrecuentes datosFrecuentes(@PathVariable Integer idCliente) {
+        accesoCliente.verificarCliente(idCliente);
+        return service.datosFrecuentes(idCliente);
     }
 
     @PutMapping("/cancelar/{idPedido}")

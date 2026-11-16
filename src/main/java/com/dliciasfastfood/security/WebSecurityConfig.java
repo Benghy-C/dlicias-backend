@@ -83,7 +83,7 @@ public class WebSecurityConfig {
                                         // Spring reenvía los errores a /error. Si no se permite, un 403 se convierte en 401
                                         // y el frontend lo interpreta como sesión vencida.
                                         .requestMatchers("/error").permitAll()
-                                        .requestMatchers("/health", "/ready", "/ws/pedidos", "/chat/enviar",
+                                        .requestMatchers("/health", "/ready", "/horario", "/ws/pedidos", "/chat/enviar",
                                                 "/clientes/crear", "/clientes/login", LOGIN_EMPLEADOS,
                                                 "/clientes/existe/**", "/clientes/documento/existe/**",
                                                 "/clientes/validar-documento/**", "/api/auth/**",
@@ -98,7 +98,7 @@ public class WebSecurityConfig {
                                                 .hasAnyAuthority(ADMINISTRADOR, MESERO, CHEF, CAJERO, DELIVERY)
                                         .requestMatchers("/empleados", "/empleados/**").hasAuthority(ADMINISTRADOR)
                                         .requestMatchers("/clientes/perfil", "/clientes/cambiar-contrasena-perfil",
-                                                "/pedidos/crear", "/pedidos/cobertura", "/pedidos/historial/**", "/pedidos/abandonar/**",
+                                                "/pedidos/crear", "/pedidos/cobertura", "/pedidos/historial/**", "/pedidos/datos-frecuentes/**", "/pedidos/abandonar/**",
                                                 "/pagos/niubiz/disponibilidad", "/pagos/niubiz/iniciar/**",
                                                 "/pagos/niubiz/confirmar").hasAuthority("CLIENTE")
                                         .requestMatchers(HttpMethod.GET, "/comprobantes/ruc/**")

@@ -72,6 +72,29 @@ public class Pedido {
     @Column(name = "direccion_factura")
     private String direccionFactura;
 
+    // Comprobante emitido por Nubefact (serie-número y enlace al PDF).
+    @Column(name = "comprobante_numero")
+    private String comprobanteNumero;
+
+    @Column(name = "comprobante_url")
+    private String comprobanteUrl;
+
+    public String getComprobanteNumero() {
+        return comprobanteNumero;
+    }
+
+    public void setComprobanteNumero(String comprobanteNumero) {
+        this.comprobanteNumero = comprobanteNumero;
+    }
+
+    public String getComprobanteUrl() {
+        return comprobanteUrl;
+    }
+
+    public void setComprobanteUrl(String comprobanteUrl) {
+        this.comprobanteUrl = comprobanteUrl;
+    }
+
     public String getRucFactura() {
         return rucFactura;
     }

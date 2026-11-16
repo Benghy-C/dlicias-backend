@@ -7,6 +7,7 @@ import com.dliciasfastfood.entities.Cliente;
 import com.dliciasfastfood.entities.DetallePedido;
 import com.dliciasfastfood.entities.Pedido;
 import com.dliciasfastfood.entities.SerieContador;
+import com.dliciasfastfood.repositories.PedidoRepository;
 import com.dliciasfastfood.repositories.SerieContadorRepository;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -51,6 +52,9 @@ public class FacturaService {
     private final EmailService emailService;
 
     private final SerieContadorRepository serieContadorRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    private PedidoRepository pedidoRepository;
 
     public FacturaService(RestTemplate restTemplate,
             EmailService emailService,
@@ -167,8 +171,9 @@ public class FacturaService {
             String pdfUrl = (String) responseMap.get("enlace_del_pdf");
 
             if (pdfUrl != null && !pdfUrl.isEmpty()) {
-                byte[] pdfBytes = restTemplate.getForObject(pdfUrl, byte[].class);
                 String comprobante = serie + "-" + String.format("%06d", nuevoNumero);
+                guardarComprobante(pedido, comprobante, pdfUrl);
+                byte[] pdfBytes = restTemplate.getForObject(pdfUrl, byte[].class);
                 CorreoPlantilla.Correo correo = correoComprobante(pedido, detalles, codigoNubefact, comprobante, metodoPago);
                 emailService.enviarConAdjunto(pedido.getCliente().getCorreo(), correo, pdfBytes,
                         "Comprobante_" + comprobante + ".pdf");
@@ -307,8 +312,9 @@ public class FacturaService {
             // Nubefact espera el token directo en Authorization, sin el prefijo "Bearer".
             headers.set("Authorization", nubefactApiTokenHeader);
 
-            String jsonResponse = enviarConNumeroLibre(nubefactApiBaseUrl + nubefactApiRuc, jsonBody, headers,
-                    contador, nuevoNumero).respuesta();
+            EnvioNubefact envio = enviarConNumeroLibre(nubefactApiBaseUrl + nubefactApiRuc, jsonBody, headers,
+                    contador, nuevoNumero);
+            String jsonResponse = envio.respuesta();
 
             // === Procesar respuesta ===
             tools.jackson.databind.ObjectMapper mapper = new tools.jackson.databind.ObjectMapper();
@@ -322,6 +328,7 @@ public class FacturaService {
                 return null;
             }
 
+            guardarComprobante(pedido, serie + "-" + String.format("%06d", envio.numero()), pdfUrl);
             LOG.debug("PDF del comprobante generado.");
             return pdfUrl;
 
@@ -362,6 +369,15 @@ public class FacturaService {
                         contador.getSerie(), numero);
                 numero++;
             }
+        }
+    }
+
+    /** Guarda el número y el PDF del comprobante en el pedido para mostrarlo en "Mis pedidos". */
+    private void guardarComprobante(Pedido pedido, String numero, String url) {
+        try {
+            pedidoRepository.guardarComprobante(pedido.getId(), numero, url);
+        } catch (RuntimeException e) {
+            LOG.warn("No se pudo guardar el comprobante del pedido {} ({}).", pedido.getId(), e.getMessage());
         }
     }
 }

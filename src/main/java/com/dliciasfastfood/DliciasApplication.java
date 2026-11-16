@@ -25,6 +25,8 @@ import com.dliciasfastfood.repositories.EstadoEmpleadoRepository;
 public class DliciasApplication {
 
 	public static void main(String[] args) {
+		// Railway corre en UTC: las fechas de pedidos, pagos y comprobantes deben estar en hora de Lima.
+		java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("America/Lima"));
 		if (Boolean.getBoolean("dlicias.development")) {
 			// DevTools recrea el contexto dentro del mismo proceso. Conserva la firma de las sesiones.
 			System.getProperties().computeIfAbsent("dlicias.development.jwt-secret", property -> {

@@ -1,5 +1,7 @@
 package com.dliciasfastfood.services;
 
+import com.dliciasfastfood.repositories.PedidoRepository;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -321,9 +323,47 @@ public class PedidoService {
             }
         }
 
+        Map<Integer, PedidoRepository.PedidoExtraRow> extras = new HashMap<>();
+        for (PedidoRepository.PedidoExtraRow extra : pedidoRepository.findExtrasByClienteId(idCliente)) {
+            extras.putIfAbsent(extra.getId(), extra);
+        }
+
         return pedidos.values().stream()
                 .map(HistorialPedidoBuilder::build)
+                .map(pedido -> {
+                    PedidoRepository.PedidoExtraRow extra = extras.get(pedido.getId());
+                    return extra == null ? pedido : pedido.conExtras(extra.getDireccionEntrega(), extra.getReferenciaEntrega(),
+                            extra.getMetodoPago(), extra.getTipoComprobante(), extra.getComprobanteNumero(),
+                            extra.getComprobanteUrl());
+                })
                 .toList();
+    }
+
+    public record DireccionFrecuente(String direccion, String referencia, Double latitud, Double longitud) {
+    }
+
+    public record DatosFactura(String ruc, String razonSocial, String direccion) {
+    }
+
+    public record DatosFrecuentes(List<DireccionFrecuente> direcciones, DatosFactura factura) {
+    }
+
+    /** Últimas direcciones usadas (con su punto en el mapa) y el último RUC, para reutilizarlos en el carrito. */
+    public DatosFrecuentes datosFrecuentes(Integer idCliente) {
+        Map<String, DireccionFrecuente> direcciones = new LinkedHashMap<>();
+        DatosFactura factura = null;
+        for (PedidoRepository.PedidoExtraRow fila : pedidoRepository.findExtrasByClienteId(idCliente)) {
+            String direccion = fila.getDireccionEntrega() == null ? "" : fila.getDireccionEntrega().trim();
+            if (!direccion.isEmpty() && fila.getLatitudEntrega() != null && fila.getLongitudEntrega() != null
+                    && direcciones.size() < 5) {
+                direcciones.putIfAbsent(direccion.toLowerCase(), new DireccionFrecuente(direccion,
+                        fila.getReferenciaEntrega(), fila.getLatitudEntrega(), fila.getLongitudEntrega()));
+            }
+            if (factura == null && fila.getRucFactura() != null && !fila.getRucFactura().isBlank()) {
+                factura = new DatosFactura(fila.getRucFactura(), fila.getRazonSocialFactura(), fila.getDireccionFactura());
+            }
+        }
+        return new DatosFrecuentes(new ArrayList<>(direcciones.values()), factura);
     }
 
     private record HistorialPedidoBuilder(

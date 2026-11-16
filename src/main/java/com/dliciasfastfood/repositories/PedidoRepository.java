@@ -75,6 +75,61 @@ public interface PedidoRepository extends JpaRepository<Pedido, Integer> {
         String getProductoNombre();
     }
 
+    @org.springframework.transaction.annotation.Transactional
+    @org.springframework.data.jpa.repository.Modifying
+    @Query("UPDATE Pedido p SET p.comprobanteNumero = :numero, p.comprobanteUrl = :url WHERE p.id = :idPedido")
+    int guardarComprobante(@Param("idPedido") Integer idPedido, @Param("numero") String numero, @Param("url") String url);
+
+    /** Datos de entrega, pago y comprobante de cada pedido del cliente, para "Mis pedidos". */
+    @Query("""
+                SELECT
+                    p.id AS id,
+                    p.direccionEntrega AS direccionEntrega,
+                    p.referenciaEntrega AS referenciaEntrega,
+                    p.latitudEntrega AS latitudEntrega,
+                    p.longitudEntrega AS longitudEntrega,
+                    p.comprobanteNumero AS comprobanteNumero,
+                    p.comprobanteUrl AS comprobanteUrl,
+                    p.rucFactura AS rucFactura,
+                    p.razonSocialFactura AS razonSocialFactura,
+                    p.direccionFactura AS direccionFactura,
+                    tp.nombreTipoPago AS metodoPago,
+                    tc.nombreTipoComprobante AS tipoComprobante
+                FROM Pedido p
+                LEFT JOIN p.pagos pa
+                LEFT JOIN pa.tipoPago tp
+                LEFT JOIN pa.tipoComprobante tc
+                WHERE p.cliente.id = :idCliente
+                ORDER BY p.fechaPedido DESC, p.id DESC
+            """)
+    List<PedidoExtraRow> findExtrasByClienteId(@Param("idCliente") Integer idCliente);
+
+    interface PedidoExtraRow {
+        Integer getId();
+
+        String getDireccionEntrega();
+
+        String getReferenciaEntrega();
+
+        Double getLatitudEntrega();
+
+        Double getLongitudEntrega();
+
+        String getComprobanteNumero();
+
+        String getComprobanteUrl();
+
+        String getRucFactura();
+
+        String getRazonSocialFactura();
+
+        String getDireccionFactura();
+
+        String getMetodoPago();
+
+        String getTipoComprobante();
+    }
+
     int countByClienteId(Integer idCliente);
 
     // Lista a todos los pedidos
