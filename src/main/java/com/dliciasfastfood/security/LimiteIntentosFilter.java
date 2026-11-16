@@ -30,12 +30,11 @@ public class LimiteIntentosFilter extends OncePerRequestFilter {
     }
 
     private static final List<Regla> REGLAS = List.of(
-            new Regla("POST", "/clientes/login", 5, Duration.ofMinutes(15), true),
-            new Regla("POST", "/empleados/login", 5, Duration.ofMinutes(15), true),
-            new Regla("POST", "/clientes/eliminar-cuenta", 5, Duration.ofMinutes(15), true),
-            new Regla("POST", "/api/auth/recuperar-contrasena", 5, Duration.ofMinutes(15), false),
-            new Regla("POST", "/api/auth/validar-codigo", 10, Duration.ofMinutes(15), true),
-            new Regla("POST", "/api/auth/cambiar-contrasena", 10, Duration.ofMinutes(15), true),
+            new Regla("POST", "/clientes/login", 5, Duration.ofMinutes(5), true),
+            new Regla("POST", "/clientes/eliminar-cuenta", 5, Duration.ofMinutes(5), true),
+            new Regla("POST", "/api/auth/recuperar-contrasena", 5, Duration.ofMinutes(5), false),
+            new Regla("POST", "/api/auth/validar-codigo", 10, Duration.ofMinutes(5), true),
+            new Regla("POST", "/api/auth/cambiar-contrasena", 10, Duration.ofMinutes(5), true),
             new Regla("GET", "/clientes/existe/", 30, Duration.ofMinutes(10), false),
             new Regla("GET", "/clientes/documento/existe/", 30, Duration.ofMinutes(10), false),
             new Regla("GET", "/clientes/validar-documento/", 30, Duration.ofMinutes(10), false));
