@@ -120,11 +120,35 @@ public class ClienteController {
         }
     }
 
-    // Eliminar cliente
+    private static final String HASH_SIMULADO =
+            new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder().encode("contrasena-simulada");
+
+    // Solo el administrador elimina clientes directamente. El cliente usa "eliminar-cuenta" con su contraseña.
     @DeleteMapping("/{id}")
-    public void eliminar(@PathVariable Integer id) {
+    public ResponseEntity<Object> eliminar(@PathVariable Integer id) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getAuthorities().stream().anyMatch(a -> "CLIENTE".equals(a.getAuthority()))) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("mensaje", "Confirma con tu contraseña."));
+        }
+        clienteService.anonimizar(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    /** El cliente elimina su cuenta confirmando su contraseña. Sus pedidos se conservan sin datos personales. */
+    @PostMapping("/eliminar-cuenta")
+    public ResponseEntity<Object> eliminarCuenta(@RequestBody Map<String, Object> datos) {
+        Integer id = datos.get("id") instanceof Number n ? n.intValue() : null;
+        if (id == null) {
+            return ResponseEntity.badRequest().body(Map.of("mensaje", "Solicitud incompleta."));
+        }
         accesoCliente.verificarCliente(id);
-        clienteService.eliminar(id);
+        Optional<Cliente> cliente = clienteService.buscarPorId(id);
+        String contrasena = datos.get("contrasena") instanceof String s ? s : "";
+        if (cliente.isEmpty() || !passwordEncoder.matches(contrasena, cliente.get().getContrasena())) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("mensaje", "La contraseña no es correcta."));
+        }
+        clienteService.anonimizar(id);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/login")
@@ -152,14 +176,14 @@ public class ClienteController {
 
                 return ResponseEntity.ok(respuesta);
 
-            } else {
-                return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                        .body(Map.of("mensaje", "Contraseña incorrecta"));
             }
         } else {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(Map.of("mensaje", "El correo no está registrado"));
+            // Compara igual con un hash cualquiera para que el tiempo de respuesta no delate si el correo existe.
+            passwordEncoder.matches(contrasena == null ? "" : contrasena, HASH_SIMULADO);
         }
+        // Mismo mensaje si el correo no existe o la contraseña es incorrecta.
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("mensaje", "El correo o la contraseña son incorrectos."));
     }
 
     @GetMapping("/existe/{correo}")

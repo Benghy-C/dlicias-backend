@@ -117,6 +117,7 @@ public class WebSecurityConfig {
                                                 .hasAnyAuthority(CAJERO, ADMINISTRADOR)
                                         .requestMatchers("/pedidos", "/pedidos/**").hasAuthority(ADMINISTRADOR)
                                         .anyRequest().authenticated())
+                                .addFilterBefore(new LimiteIntentosFilter(), org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class)
                                 .addFilter(jwtAuthenticationFilter)
                                 .addFilterBefore(jwtAuthorizationFilter, CsrfFilter.class);
 

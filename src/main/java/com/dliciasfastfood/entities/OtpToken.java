@@ -26,6 +26,18 @@ public class OtpToken {
     @Column(name = "Usado", nullable = false)
     private Boolean usado = false;
 
+    // Intentos fallidos con este código; al llegar a 5 deja de servir.
+    @Column(name = "intentos", nullable = false)
+    private Integer intentos = 0;
+
+    public Integer getIntentos() {
+        return intentos == null ? 0 : intentos;
+    }
+
+    public void setIntentos(Integer intentos) {
+        this.intentos = intentos;
+    }
+
     public OtpToken() {
     }
 

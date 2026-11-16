@@ -57,7 +57,23 @@ public class ClienteService {
 
     // Eliminar
     public void eliminar(Integer id) {
-        clienteRepository.deleteById(id);
+        anonimizar(id);
+    }
+
+    /**
+     * "Elimina" la cuenta borrando los datos personales, pero conserva sus pedidos y comprobantes
+     * (son registros de venta que el negocio debe guardar). Nadie puede volver a ingresar con esa cuenta.
+     */
+    public void anonimizar(Integer id) {
+        Cliente cliente = clienteRepository.findById(id).orElseThrow();
+        cliente.setNombre("Cliente");
+        cliente.setApellido("eliminado");
+        cliente.setCorreo("eliminado-" + id + "@dlicias.invalid");
+        cliente.setTelefono(0);
+        cliente.setNumeroDocumento("ELIMINADO-" + id);
+        cliente.setDireccion("-");
+        cliente.setContrasena(passwordEncoder.encode(java.util.UUID.randomUUID().toString()));
+        clienteRepository.save(cliente);
     }
 
     public Optional<Cliente> buscarPorCorreo(String correo) {
