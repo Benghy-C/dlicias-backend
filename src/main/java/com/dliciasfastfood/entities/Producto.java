@@ -24,6 +24,75 @@ public class Producto {
     @JoinColumn(name = "ID_CategoriaProducto", nullable = false)
     private CategoriaProducto categoria;
 
+    // Datos de la carta, administrados desde el panel.
+    @Column(name = "descripcion", length = 300)
+    private String descripcion;
+
+    @Column(name = "imagen_url", length = 500)
+    private String imagenUrl;
+
+    /** Se muestra en la carta web. Ocultarlo no lo borra (conserva su historial de ventas). */
+    @Column(name = "visible", nullable = false)
+    private Boolean visible = true;
+
+    /** false = "Agotado hoy": se ve en la carta pero no se puede pedir. */
+    @Column(name = "disponible", nullable = false)
+    private Boolean disponible = true;
+
+    @Column(name = "destacado", nullable = false)
+    private Boolean destacado = false;
+
+    @Column(name = "orden", nullable = false)
+    private Integer orden = 0;
+
+    public String getDescripcion() {
+        return descripcion;
+    }
+
+    public void setDescripcion(String descripcion) {
+        this.descripcion = descripcion;
+    }
+
+    public String getImagenUrl() {
+        return imagenUrl;
+    }
+
+    public void setImagenUrl(String imagenUrl) {
+        this.imagenUrl = imagenUrl;
+    }
+
+    public Boolean getVisible() {
+        return visible == null || visible;
+    }
+
+    public void setVisible(Boolean visible) {
+        this.visible = visible;
+    }
+
+    public Boolean getDisponible() {
+        return disponible == null || disponible;
+    }
+
+    public void setDisponible(Boolean disponible) {
+        this.disponible = disponible;
+    }
+
+    public Boolean getDestacado() {
+        return destacado != null && destacado;
+    }
+
+    public void setDestacado(Boolean destacado) {
+        this.destacado = destacado;
+    }
+
+    public Integer getOrden() {
+        return orden == null ? 0 : orden;
+    }
+
+    public void setOrden(Integer orden) {
+        this.orden = orden;
+    }
+
     public Integer getId() {
         return id;
     }

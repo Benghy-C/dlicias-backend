@@ -199,6 +199,9 @@ public class PedidoService {
             Producto producto = productoRepository.findById(item.getIdProducto())
                     .orElseThrow(() -> new IllegalArgumentException("Producto no existe: " + item.getIdProducto()));
 
+            if (!producto.getDisponible()) {
+                throw new IllegalArgumentException(producto.getNombre() + " está agotado por hoy.");
+            }
             if (producto.getStock() < item.getCantidad()) {
                 throw new IllegalArgumentException("Stock insuficiente para " + producto.getNombre());
             }

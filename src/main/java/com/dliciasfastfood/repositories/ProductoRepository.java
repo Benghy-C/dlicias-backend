@@ -27,6 +27,14 @@ public interface ProductoRepository extends JpaRepository<Producto, Integer> {
             """)
     List<Producto> findAllOrdenadosPorCategoriaYNombre();
 
+    /** Productos visibles en la carta: primero los destacados, luego por orden y nombre. */
+    @Query("""
+            SELECT p FROM Producto p
+            WHERE p.visible = true
+            ORDER BY p.destacado DESC, p.orden ASC, p.nombre ASC
+            """)
+    List<Producto> findCarta();
+
     // Listar todos los productos
     List<Producto> findAll();
 

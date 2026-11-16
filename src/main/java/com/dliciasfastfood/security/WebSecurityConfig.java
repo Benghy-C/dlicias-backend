@@ -88,6 +88,7 @@ public class WebSecurityConfig {
                                                 "/clientes/existe/**", "/clientes/documento/existe/**",
                                                 "/clientes/validar-documento/**", "/api/auth/**",
                                                 "/pagos/niubiz/finalizar").permitAll()
+                                        .requestMatchers(HttpMethod.GET, "/productos/*/movimientos").hasAuthority(ADMINISTRADOR)
                                         .requestMatchers(HttpMethod.GET, "/productos", "/productos/**",
                                                 "/categorias/listarCategoria", "/tipos/pagos", "/tipos/comprobantes").permitAll()
                                         .requestMatchers("/productos/**", "/empleados/crear",
