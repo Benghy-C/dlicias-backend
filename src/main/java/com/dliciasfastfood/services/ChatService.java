@@ -164,10 +164,11 @@ public class ChatService {
 
         if (matcher.find()) {
             try {
-                // El cliente ve el número de su propio pedido (1, 2, 3…), no el id global de la base.
+                // El cliente ve el número del día (#057); los pedidos antiguos usaban el número propio del cliente.
                 Integer numero = Integer.parseInt(matcher.group(1));
-                return pedidoRepository.findFirstByCliente_IdAndNumeroPedidoCliente(idCliente, numero)
-                        .map(p -> ">>> ENCONTRADO: Tu pedido #" + numero + " está actualmente: " + p.getEstado().getNombre())
+                return pedidoRepository.findFirstByCliente_IdAndNumeroDiaOrderByFechaPedidoDesc(idCliente, numero)
+                        .or(() -> pedidoRepository.findFirstByCliente_IdAndNumeroPedidoCliente(idCliente, numero))
+                        .map(p -> ">>> ENCONTRADO: Tu pedido #" + p.getCodigo() + " está actualmente: " + p.getEstado().getNombre())
                         .orElse(">>> INFO: El cliente no tiene un pedido #" + numero + ".");
             } catch (NumberFormatException e) {
                 return "";
@@ -180,6 +181,6 @@ public class ChatService {
         }
         Pedido ultimo = pedidos.get(0);
         return ">>> AUTOMÁTICO: El cliente no dijo número, pero su ÚLTIMO pedido es el #"
-                + ultimo.getNumeroPedidoCliente() + " y su estado es: " + ultimo.getEstado().getNombre();
+                + ultimo.getCodigo() + " y su estado es: " + ultimo.getEstado().getNombre();
     }
 }

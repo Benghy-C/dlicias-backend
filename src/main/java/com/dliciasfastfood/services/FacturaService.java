@@ -188,7 +188,7 @@ public class FacturaService {
     private CorreoPlantilla.Correo correoComprobante(Pedido pedido, List<DetallePedido> detalles,
             Integer codigoNubefact, String comprobante, String metodoPago) {
         String tipo = Integer.valueOf(1).equals(codigoNubefact) ? "Factura" : "Boleta";
-        String numero = "#" + pedido.getNumeroPedidoCliente();
+        String numero = "#" + pedido.getCodigo();
         double total = pedido.getTotalPedido() != null ? pedido.getTotalPedido() : 0;
 
         List<CorreoPlantilla.Dato> datos = new ArrayList<>();

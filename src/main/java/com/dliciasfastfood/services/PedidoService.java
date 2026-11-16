@@ -53,6 +53,9 @@ public class PedidoService {
 
     private final DatosFacturaService datosFacturaService;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private NumeroDelDiaService numeroDelDia;
+
     public PedidoService(PedidoRepository pedidoRepository,
             ClienteRepository clienteRepository,
             ProductoRepository productoRepository,
@@ -120,6 +123,9 @@ public class PedidoService {
         pedido.setEmpleado(empleado);
         pedido.setEstado(estadoPendiente);
         pedido.setNumeroPedidoCliente(numeroPedidoCliente);
+        java.time.LocalDate jornada = numeroDelDia.jornadaActual();
+        pedido.setFechaOperacion(jornada);
+        pedido.setNumeroDia(numeroDelDia.siguiente(jornada));
         pedido.setDireccionEntrega(req.getDireccionEntrega());
         pedido.setReferenciaEntrega(req.getReferenciaEntrega());
         pedido.setLatitudEntrega(latitud);
@@ -332,6 +338,7 @@ public class PedidoService {
                 .map(HistorialPedidoBuilder::build)
                 .map(pedido -> {
                     PedidoRepository.PedidoExtraRow extra = extras.get(pedido.getId());
+                    if (extra != null) pedido.setNumeroDia(extra.getNumeroDia());
                     return extra == null ? pedido : pedido.conExtras(extra.getDireccionEntrega(), extra.getReferenciaEntrega(),
                             extra.getMetodoPago(), extra.getTipoComprobante(), extra.getComprobanteNumero(),
                             extra.getComprobanteUrl());
@@ -492,6 +499,11 @@ public class PedidoService {
 
     public Pedido buscarPorIdPedido(Integer idPedido) {
         return pedidoRepository.findById(idPedido).orElseThrow();
+    }
+
+    /** Busca un pedido por su número del día (el que dice el cliente), en la jornada actual. */
+    public Optional<Pedido> buscarPorNumeroDelDia(Integer numero) {
+        return pedidoRepository.findFirstByFechaOperacionAndNumeroDia(numeroDelDia.jornadaActual(), numero);
     }
 
     // Estadisticas

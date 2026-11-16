@@ -21,6 +21,10 @@ public interface PedidoRepository extends JpaRepository<Pedido, Integer> {
 
     Optional<Pedido> findFirstByCliente_IdAndNumeroPedidoCliente(Integer idCliente, Integer numeroPedidoCliente);
 
+    Optional<Pedido> findFirstByFechaOperacionAndNumeroDia(java.time.LocalDate fechaOperacion, Integer numeroDia);
+
+    Optional<Pedido> findFirstByCliente_IdAndNumeroDiaOrderByFechaPedidoDesc(Integer idCliente, Integer numeroDia);
+
     @Query("""
                 SELECT
                     p.id AS id,
@@ -84,6 +88,7 @@ public interface PedidoRepository extends JpaRepository<Pedido, Integer> {
     @Query("""
                 SELECT
                     p.id AS id,
+                    p.numeroDia AS numeroDia,
                     p.direccionEntrega AS direccionEntrega,
                     p.referenciaEntrega AS referenciaEntrega,
                     p.latitudEntrega AS latitudEntrega,
@@ -106,6 +111,8 @@ public interface PedidoRepository extends JpaRepository<Pedido, Integer> {
 
     interface PedidoExtraRow {
         Integer getId();
+
+        Integer getNumeroDia();
 
         String getDireccionEntrega();
 

@@ -11,6 +11,16 @@ public class PedidoEvento {
     private Integer clienteId;
     private Boolean pedidoLocal;
     private LocalDateTime fecha;
+    // Número del día visible (#057), para que las notificaciones usen el mismo número que ve el cliente.
+    private String codigo;
+
+    public String getCodigo() {
+        return codigo;
+    }
+
+    public void setCodigo(String codigo) {
+        this.codigo = codigo;
+    }
 
     public PedidoEvento() {
     }

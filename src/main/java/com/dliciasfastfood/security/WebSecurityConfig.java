@@ -111,7 +111,7 @@ public class WebSecurityConfig {
                                         .requestMatchers("/pedidos/delivery", "/pedidos/en-camino/**", "/pedidos/validar-dni-delivery/**")
                                                 .hasAnyAuthority(DELIVERY, ADMINISTRADOR)
                                         .requestMatchers("/pedidos/cambiarEstado/**").hasAnyAuthority(CHEF, MESERO, CAJERO, ADMINISTRADOR)
-                                        .requestMatchers("/pedidos/ListPedidos", "/pedidos/buscarPe/**", "/pedidos/buscar/**")
+                                        .requestMatchers("/pedidos/ListPedidos", "/pedidos/buscarPe/**", "/pedidos/buscar/**", "/pedidos/del-dia/**")
                                                 .hasAnyAuthority(MESERO, CHEF, CAJERO, DELIVERY, ADMINISTRADOR)
                                         .requestMatchers("/pedidos/completar/**", "/pedidos/finalizar/**", "/pagos/**")
                                                 .hasAnyAuthority(CAJERO, ADMINISTRADOR)

@@ -187,7 +187,7 @@ public final class CorreoPlantilla {
 
     /** Pedido registrado que se paga en efectivo al recibirlo. */
     public static Correo contraEntrega(Pedido pedido, List<DetallePedido> detalles) {
-        String numero = "#" + pedido.getNumeroPedidoCliente();
+        String numero = "#" + pedido.getCodigo();
         double total = pedido.getTotalPedido() != null ? pedido.getTotalPedido() : 0;
         List<Dato> datos = new ArrayList<>();
         datos.add(new Dato("Pedido", numero));
@@ -213,7 +213,7 @@ public final class CorreoPlantilla {
 
     /** Pedido cancelado. */
     public static Correo cancelacion(Pedido pedido) {
-        String numero = "#" + pedido.getNumeroPedidoCliente();
+        String numero = "#" + pedido.getCodigo();
         double total = pedido.getTotalPedido() != null ? pedido.getTotalPedido() : 0;
         return pedido(
                 "Tu pedido " + numero + " fue cancelado",
@@ -282,9 +282,9 @@ public final class CorreoPlantilla {
                 + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;\">"
                 // Encabezado con logo
                 + "<tr><td align=\"center\" style=\"padding:0 0 20px;\">"
-                + "<img src=\"cid:" + ID_LOGO + "\" width=\"128\" height=\"128\" alt=\"D’licias Fast Food\" "
-                + "style=\"display:block;border:0;width:128px;height:128px;\">"
-                + "<p style=\"margin:10px 0 0;font:800 18px/1.2 " + FUENTE + ";color:" + TEXTO + ";\">D’licias "
+                + "<img src=\"cid:" + ID_LOGO + "\" width=\"112\" height=\"112\" alt=\"D’licias Fast Food\" "
+                + "style=\"display:block;border:0;width:112px;height:112px;\">"
+                + "<p style=\"margin:8px 0 0;font:800 18px/1.2 " + FUENTE + ";color:" + TEXTO + ";\">D’licias "
                 + "<span style=\"color:" + NARANJA + ";\">Fast Food</span></p></td></tr>"
                 // Tarjeta principal
                 + "<tr><td style=\"background:#ffffff;border-radius:18px;border-top:5px solid " + NARANJA + ";"

@@ -83,6 +83,8 @@ public class PedidoController {
             Map<String, Object> response = new HashMap<>();
             response.put("id", nuevoPedido.getId());
             response.put("numeroPedidoCliente", nuevoPedido.getNumeroPedidoCliente());
+            response.put("numeroDia", nuevoPedido.getNumeroDia());
+            response.put("codigo", nuevoPedido.getCodigo());
             response.put("totalPedido", nuevoPedido.getTotalPedido());
             return ResponseEntity.ok(response);
         } catch (Exception e) {
@@ -167,6 +169,12 @@ public class PedidoController {
     @PutMapping("/cambiarEstado/{idPedido}/{idEstado}")
     public Pedido cambiarEstado(@PathVariable Integer idPedido, @PathVariable Integer idEstado) {
         return service.cambiarEstadoPedido(idPedido, idEstado);
+    }
+
+    /** Busca por el número del día que dice el cliente (#057), en la jornada actual. */
+    @GetMapping("/del-dia/{numero}")
+    public ResponseEntity<Pedido> buscarPorNumeroDelDia(@PathVariable Integer numero) {
+        return service.buscarPorNumeroDelDia(numero).map(ResponseEntity::ok).orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping("/buscar/{idPedido}")

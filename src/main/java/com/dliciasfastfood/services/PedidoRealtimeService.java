@@ -50,6 +50,7 @@ public class PedidoRealtimeService extends TextWebSocketHandler implements SubPr
         Integer clienteId = pedido.getCliente() != null ? pedido.getCliente().getId() : null;
         boolean pedidoLocal = clienteId != null && clienteId == 1;
         PedidoEvento evento = new PedidoEvento(tipo, pedido.getId(), estadoId, clienteId, pedidoLocal);
+        evento.setCodigo(pedido.getCodigo());
         publicar(evento);
     }
 

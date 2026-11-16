@@ -27,6 +27,34 @@ public class Pedido {
     @Column(name = "Numero_Pedido_Cliente", nullable = true)
     private Integer numeroPedidoCliente;
 
+    // Número del día (#001…), el que ven el cliente y el personal. Se reinicia cada jornada.
+    @Column(name = "numero_dia")
+    private Integer numeroDia;
+
+    @Column(name = "fecha_operacion")
+    private java.time.LocalDate fechaOperacion;
+
+    public Integer getNumeroDia() {
+        return numeroDia;
+    }
+
+    public void setNumeroDia(Integer numeroDia) {
+        this.numeroDia = numeroDia;
+    }
+
+    public java.time.LocalDate getFechaOperacion() {
+        return fechaOperacion;
+    }
+
+    public void setFechaOperacion(java.time.LocalDate fechaOperacion) {
+        this.fechaOperacion = fechaOperacion;
+    }
+
+    /** Número visible del pedido: "057". Si es un pedido antiguo sin número del día, usa el id. */
+    public String getCodigo() {
+        return numeroDia != null ? String.format("%03d", numeroDia) : String.valueOf(id);
+    }
+
     @Column(name = "Fecha_Pedido", nullable = false)
     private LocalDateTime fechaPedido = LocalDateTime.now(ZoneId.systemDefault());
 

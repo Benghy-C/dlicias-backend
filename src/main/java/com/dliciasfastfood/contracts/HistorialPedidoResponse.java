@@ -46,6 +46,22 @@ public class HistorialPedidoResponse {
         return detalles;
     }
 
+    // Número del día (#057), el mismo que ve el personal.
+    private Integer numeroDia;
+
+    public Integer getNumeroDia() {
+        return numeroDia;
+    }
+
+    public void setNumeroDia(Integer numeroDia) {
+        this.numeroDia = numeroDia;
+    }
+
+    /** Número visible del pedido ("057"); en pedidos antiguos sin número del día usa el número del cliente. */
+    public String getCodigo() {
+        return numeroDia != null ? String.format("%03d", numeroDia) : String.valueOf(numeroPedidoCliente);
+    }
+
     // Datos de entrega, pago y comprobante (se completan después de armar el pedido).
     private String direccionEntrega;
     private String referenciaEntrega;
