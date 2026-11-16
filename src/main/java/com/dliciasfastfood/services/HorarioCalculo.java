@@ -87,7 +87,9 @@ public final class HorarioCalculo {
         }
 
         Pausa p = pausa == null ? Pausa.NINGUNA : pausa;
-        boolean pausado = p.vigente(instante);
+        // La pausa es una decisión del administrador: se respeta siempre, también con la validación
+        // de horario apagada (modo pruebas). Solo se ignora si el local ya está cerrado por horario.
+        boolean pausado = p.vigente(instante) && (abierto || !validar);
         // La pausa dura como máximo 12 horas: basta con la hora ("a las 7:30 p. m.").
         String pausaHasta = pausado && p.hasta() != null
                 ? "a las " + hora(LocalDateTime.ofInstant(p.hasta(), zona).toLocalTime()) : null;
@@ -100,7 +102,7 @@ public final class HorarioCalculo {
 
         String mensaje;
         String detalle;
-        if (abierto && pausado) {
+        if (pausado) {
             mensaje = "Pedidos web en pausa";
             detalle = (motivo != null ? quitarPunto(motivo) + ". " : "Pausamos los pedidos web por un momento. ")
                     + (pausaHasta != null ? oracion("Volvemos a recibir pedidos " + pausaHasta) : "Volvemos pronto.");
@@ -114,8 +116,8 @@ public final class HorarioCalculo {
                     : "Por ahora no tenemos un horario de apertura programado.";
         }
 
-        boolean aceptaPedidos = (abierto && !pausado) || !validar;
-        return new Estado(abierto, aceptaPedidos, validar, apertura, cierre, mensaje, abierto && pausado, motivo,
+        boolean aceptaPedidos = !pausado && (abierto || !validar);
+        return new Estado(abierto, aceptaPedidos, validar, apertura, cierre, mensaje, pausado, motivo,
                 pausaHasta, textoProxima, detalle);
     }
 
