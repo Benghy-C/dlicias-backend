@@ -143,6 +143,31 @@ public final class CorreoPlantilla {
         return new Correo(asunto, texto.toString(), layout(preheader, html.toString()));
     }
 
+    /** Correo de bienvenida al crear una cuenta. Corto: saludo, qué puede hacer y un botón a la carta. */
+    public static Correo bienvenida(String nombre, String correoCliente, String urlCarta) {
+        String saludo = nombre == null || nombre.isBlank() ? "¡Bienvenido!" : "¡Bienvenido, " + nombre.trim() + "!";
+        String asunto = "Bienvenido a D’licias Fast Food";
+        String mensaje = "Tu cuenta ya está lista. Desde ahora puedes pedir tu broaster, hamburguesa o caldo favorito "
+                + "y seguir tu pedido en tiempo real hasta que llegue a tu puerta.";
+
+        String boton = urlCarta == null || urlCarta.isBlank() ? "" :
+                "<table role=\"presentation\" cellpadding=\"0\" cellspacing=\"0\" style=\"margin:26px 0 6px;\"><tr>"
+                + "<td style=\"border-radius:12px;background:" + NARANJA + ";\">"
+                + "<a href=\"" + esc(urlCarta) + "\" style=\"display:inline-block;padding:14px 30px;"
+                + "font:800 15px/1 " + FUENTE + ";color:#ffffff;text-decoration:none;border-radius:12px;\">Ver la carta</a>"
+                + "</td></tr></table>";
+
+        String html = titulo(saludo)
+                + parrafo(mensaje)
+                + boton
+                + parrafoSuave("Ingresas con tu correo " + correoCliente + ". Si no creaste esta cuenta, avísanos respondiendo este correo.");
+
+        String texto = saludo + "\n\n" + mensaje
+                + (urlCarta == null || urlCarta.isBlank() ? "" : "\n\nVer la carta: " + urlCarta)
+                + "\n\nIngresas con tu correo " + correoCliente + "." + pieTexto();
+        return new Correo(asunto, texto, layout("Tu cuenta está lista. Pide tu favorito en minutos.", html));
+    }
+
     public static Correo codigoRecuperacion(String nombre, String codigo, int minutos) {
         String asunto = "Tu código para recuperar tu contraseña: " + codigo;
         String mensaje = "Usa este código para crear una nueva contraseña en D’licias Fast Food. Vence en "
@@ -257,8 +282,8 @@ public final class CorreoPlantilla {
                 + "<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" style=\"max-width:600px;\">"
                 // Encabezado con logo
                 + "<tr><td align=\"center\" style=\"padding:0 0 20px;\">"
-                + "<img src=\"cid:" + ID_LOGO + "\" width=\"88\" height=\"88\" alt=\"D’licias Fast Food\" "
-                + "style=\"display:block;border:0;width:88px;height:88px;\">"
+                + "<img src=\"cid:" + ID_LOGO + "\" width=\"128\" height=\"128\" alt=\"D’licias Fast Food\" "
+                + "style=\"display:block;border:0;width:128px;height:128px;\">"
                 + "<p style=\"margin:10px 0 0;font:800 18px/1.2 " + FUENTE + ";color:" + TEXTO + ";\">D’licias "
                 + "<span style=\"color:" + NARANJA + ";\">Fast Food</span></p></td></tr>"
                 // Tarjeta principal
@@ -270,7 +295,7 @@ public final class CorreoPlantilla {
                 + esc(DIRECCION) + "<br>" + esc(HORARIO) + "<br>Contacto: <a href=\"" + TELEFONO_ENLACE
                 + "\" style=\"color:" + NARANJA + ";text-decoration:none;font-weight:600;\">" + esc(TELEFONO) + "</a>"
                 + "<p style=\"margin:14px 0 0;font:400 11px/1.6 " + FUENTE + ";color:#9A8E86;\">"
-                + "Recibes este correo porque realizaste un pedido o una solicitud en D’licias Fast Food.</p>"
+                + "Recibes este correo por tu cuenta o tus pedidos en D’licias Fast Food.</p>"
                 + "</td></tr></table></td></tr></table></body></html>";
     }
 

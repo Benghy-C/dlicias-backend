@@ -58,6 +58,16 @@ public class EmailService {
         mailSender.send(construir(destinatario, correo, null, null));
     }
 
+    /** Envía el correo en segundo plano, sin hacer esperar al usuario. Un fallo solo queda registrado en el log. */
+    @Async
+    public void enviarEnSegundoPlano(String destinatario, Correo correo) {
+        try {
+            mailSender.send(construir(destinatario, correo, null, null));
+        } catch (Exception e) {
+            LOG.warn("No se pudo enviar el correo ({}: {}).", e.getClass().getSimpleName(), e.getMessage());
+        }
+    }
+
     /** Envía el correo con un adjunto en segundo plano. Un fallo solo queda registrado en el log. */
     @Async
     public void enviarConAdjunto(String destinatario, Correo correo, byte[] adjunto, String nombreAdjunto) {

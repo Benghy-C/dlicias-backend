@@ -1,5 +1,6 @@
 package com.dliciasfastfood.services;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import com.dliciasfastfood.entities.Cliente;
@@ -15,9 +16,15 @@ public class ClienteService {
 
     private final PasswordEncoder passwordEncoder;
 
-    public ClienteService(ClienteRepository clienteRepository, PasswordEncoder passwordEncoder) {
+    private final EmailService emailService;
+
+    @Value("${app.frontend.url:}")
+    private String urlFrontend;
+
+    public ClienteService(ClienteRepository clienteRepository, PasswordEncoder passwordEncoder, EmailService emailService) {
         this.clienteRepository = clienteRepository;
         this.passwordEncoder = passwordEncoder;
+        this.emailService = emailService;
     }
 
     // Listar todos
@@ -32,13 +39,20 @@ public class ClienteService {
 
     public Cliente guardar(Cliente cliente) {
 
-        if (cliente.getId() == null) {
+        boolean esNuevo = cliente.getId() == null;
+        if (esNuevo) {
             cliente.setContrasena(passwordEncoder.encode(cliente.getContrasena()));
         } else {
             Cliente existente = clienteRepository.findById(cliente.getId()).orElseThrow();
             cliente.setContrasena(existente.getContrasena());
         }
-        return clienteRepository.save(cliente);
+        Cliente guardado = clienteRepository.save(cliente);
+        if (esNuevo && guardado.getCorreo() != null && !guardado.getCorreo().isBlank()) {
+            String urlCarta = urlFrontend == null || urlFrontend.isBlank() ? null : urlFrontend.replaceAll("/+$", "") + "/";
+            emailService.enviarEnSegundoPlano(guardado.getCorreo(),
+                    CorreoPlantilla.bienvenida(guardado.getNombre(), guardado.getCorreo(), urlCarta));
+        }
+        return guardado;
     }
 
     // Eliminar
