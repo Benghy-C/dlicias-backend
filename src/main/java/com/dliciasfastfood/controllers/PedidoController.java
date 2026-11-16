@@ -61,7 +61,7 @@ public class PedidoController {
         accesoCliente.verificarCliente(req.getIdCliente());
         req.setIdEmpleado(null);
         var estadoHorario = horario.estado();
-        if (!estadoHorario.abierto()) {
+        if (!estadoHorario.aceptaPedidos()) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("horario",
                     "Estamos cerrados. Atendemos de " + estadoHorario.apertura() + " a " + estadoHorario.cierre()));
         }

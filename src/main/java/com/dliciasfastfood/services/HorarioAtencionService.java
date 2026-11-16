@@ -17,7 +17,11 @@ import org.springframework.stereotype.Service;
 @Service
 public class HorarioAtencionService {
 
-    public record Estado(boolean abierto, boolean validado, String apertura, String cierre, String mensaje) {
+    /**
+     * abierto: según el horario real. aceptaPedidos: si la web deja pedir ahora
+     * (con la validación apagada, en pruebas, siempre deja pedir aunque el local esté cerrado).
+     */
+    public record Estado(boolean abierto, boolean aceptaPedidos, boolean validado, String apertura, String cierre, String mensaje) {
     }
 
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("h:mm a", Locale.forLanguageTag("es-PE"));
@@ -47,16 +51,14 @@ public class HorarioAtencionService {
                 ? !ahora.isBefore(apertura) && ahora.isBefore(cierre)
                 // El horario cruza la medianoche.
                 : !ahora.isBefore(apertura) || ahora.isBefore(cierre);
-        // Con la validación apagada (pruebas) el local se considera siempre abierto.
-        boolean abierto = !validar || dentro;
-        String mensaje = abierto
+        String mensaje = dentro
                 ? "Abierto ahora · hasta las " + texto(cierre)
                 : "Cerrado · abrimos a las " + texto(apertura);
-        return new Estado(abierto, validar, texto(apertura), texto(cierre), mensaje);
+        return new Estado(dentro, dentro || !validar, validar, texto(apertura), texto(cierre), mensaje);
     }
 
-    public boolean abierto() {
-        return estado().abierto();
+    public boolean aceptaPedidos() {
+        return estado().aceptaPedidos();
     }
 
     private static String texto(LocalTime hora) {
