@@ -63,7 +63,7 @@ public class PedidoController {
         var estadoHorario = horario.estado();
         if (!estadoHorario.aceptaPedidos()) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("horario",
-                    "Estamos cerrados. Atendemos de " + estadoHorario.apertura() + " a " + estadoHorario.cierre()));
+                    (estadoHorario.pausado() ? "Pedidos web en pausa. " : "Estamos cerrados. ") + estadoHorario.detalle()));
         }
         if (Integer.valueOf(2).equals(req.getIdTipoPago()) && !niubiz.disponible()) {
             return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body("Pago online no disponible");
