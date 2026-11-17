@@ -38,6 +38,24 @@ public class FacturaService {
 
     private static final Logger LOG = LoggerFactory.getLogger(FacturaService.class);
 
+    /** Nubefact pide la fecha de emisión como DD-MM-AAAA. */
+    private static final DateTimeFormatter FECHA_NUBEFACT = DateTimeFormatter.ofPattern("dd-MM-yyyy");
+
+    /** Datos del comprador de una boleta que el cajero ingresa en caja (tipo SUNAT: 1 = DNI, 4 = CE). */
+    public record Adquirente(int tipoSunat, String numero, String nombre) {
+    }
+
+    /** Comprobante emitido: número (BBB1-000123) y enlace al PDF en Nubefact. */
+    public record ComprobanteEmitido(String numero, String pdf) {
+    }
+
+    /** Nubefact no emitió el comprobante; el mensaje explica el motivo para mostrarlo al cajero. */
+    public static class ComprobanteNoEmitido extends RuntimeException {
+        public ComprobanteNoEmitido(String mensaje) {
+            super(mensaje);
+        }
+    }
+
     @Value("${nubefact.api.url}")
     private String nubefactApiBaseUrl;
 
@@ -221,12 +239,25 @@ public class FacturaService {
      * Boleta: documento del cliente (DNI → 1, CE → 4); sin documento, venta simple con "00000000".
      */
     private void ponerDatosAdquirente(Map<String, Object> jsonBody, Pedido pedido, Integer codigoNubefact) {
+        ponerDatosAdquirente(jsonBody, pedido, codigoNubefact, null);
+    }
+
+    private void ponerDatosAdquirente(Map<String, Object> jsonBody, Pedido pedido, Integer codigoNubefact,
+            Adquirente boleta) {
         Cliente cliente = pedido.getCliente();
         if (Integer.valueOf(1).equals(codigoNubefact)) {
             jsonBody.put(CLIENTE_TIPO_DOCUMENTO, 6);
             jsonBody.put(CLIENTE_NUMERO_DOCUMENTO, pedido.getRucFactura());
             jsonBody.put(CLIENTE_DENOMINACION, pedido.getRazonSocialFactura());
             jsonBody.put("cliente_direccion", pedido.getDireccionFactura() != null ? pedido.getDireccionFactura() : "");
+            return;
+        }
+        if (boleta != null) {
+            // Datos que el cajero ingresó (por ejemplo, el DNI de un cliente del salón).
+            jsonBody.put(CLIENTE_TIPO_DOCUMENTO, boleta.tipoSunat());
+            jsonBody.put(CLIENTE_NUMERO_DOCUMENTO, boleta.numero());
+            jsonBody.put(CLIENTE_DENOMINACION, boleta.nombre());
+            jsonBody.put("cliente_direccion", "");
             return;
         }
         String numero = cliente.getNumeroDocumento();
@@ -244,7 +275,12 @@ public class FacturaService {
         jsonBody.put("cliente_direccion", cliente.getDireccion() != null ? cliente.getDireccion() : "");
     }
 
-    public String generarYRetornarUrl(Pedido pedido, List<DetallePedido> detalles, Integer idTipoComprobante) {
+    /**
+     * Emite el comprobante en el momento (cobro en caja) y devuelve su número y PDF.
+     * Si Nubefact lo rechaza, lanza ComprobanteNoEmitido con el motivo.
+     */
+    public ComprobanteEmitido emitirEnCaja(Pedido pedido, List<DetallePedido> detalles, Integer idTipoComprobante,
+            Adquirente boleta) {
         try {
             // === Determinar tipo de comprobante y serie ===
             Integer codigoNubefact = (idTipoComprobante != null && idTipoComprobante.equals(2)) ? 1 : 2; // 1=Factura,
@@ -263,7 +299,7 @@ public class FacturaService {
             jsonBody.put("serie", serie);
             jsonBody.put("numero", nuevoNumero);
             jsonBody.put("sunat_transaction", 1);
-            jsonBody.put("fecha_de_emision", LocalDate.now(ZoneId.systemDefault()).format(DateTimeFormatter.ofPattern("yyyy-MM-dd")));
+            jsonBody.put("fecha_de_emision", LocalDate.now(ZoneId.systemDefault()).format(FECHA_NUBEFACT));
             jsonBody.put("moneda", 1);
 
             // === Datos del cliente (RUC real para factura) ===
@@ -271,7 +307,7 @@ public class FacturaService {
             if (codigoNubefact == 1 && (pedido.getRucFactura() == null || pedido.getRucFactura().isBlank())) {
                 throw new IllegalArgumentException("Ingresa el RUC del cliente para emitir la factura.");
             }
-            ponerDatosAdquirente(jsonBody, pedido, codigoNubefact);
+            ponerDatosAdquirente(jsonBody, pedido, codigoNubefact, codigoNubefact == 2 ? boleta : null);
             jsonBody.put("cliente_email", cliente.getCorreo());
 
             // === Totales ===
@@ -324,19 +360,40 @@ public class FacturaService {
             String pdfUrl = (String) responseMap.get("enlace_del_pdf");
 
             if (pdfUrl == null || pdfUrl.isEmpty()) {
-                LOG.warn("Nubefact no devolvió un enlace de PDF.");
-                return null;
+                LOG.warn("Nubefact no devolvió un enlace de PDF para el pedido {}.", pedido.getId());
+                throw new ComprobanteNoEmitido("Nubefact no devolvió el comprobante. Intenta de nuevo.");
             }
 
-            guardarComprobante(pedido, serie + "-" + String.format("%06d", envio.numero()), pdfUrl);
-            LOG.debug("PDF del comprobante generado.");
-            return pdfUrl;
+            String numero = serie + "-" + String.format("%06d", envio.numero());
+            guardarComprobante(pedido, numero, pdfUrl);
+            LOG.debug("Comprobante {} emitido para el pedido {}.", numero, pedido.getId());
+            return new ComprobanteEmitido(numero, pdfUrl);
 
-        } catch (IllegalArgumentException e) {
+        } catch (IllegalArgumentException | ComprobanteNoEmitido e) {
             throw e;
+        } catch (HttpClientErrorException e) {
+            String motivo = motivoNubefact(e.getResponseBodyAsString());
+            LOG.warn("Nubefact rechazó el comprobante del pedido {} ({}): {}", pedido.getId(), e.getStatusCode(), motivo);
+            throw new ComprobanteNoEmitido("Nubefact rechazó el comprobante: " + motivo);
         } catch (Exception e) {
-            LOG.warn("Falló la consulta del comprobante a Nubefact ({}: {}).", e.getClass().getSimpleName(), e.getMessage());
-            return null;
+            LOG.warn("Falló la emisión del comprobante en Nubefact ({}: {}).", e.getClass().getSimpleName(), e.getMessage());
+            throw new ComprobanteNoEmitido("No se pudo conectar con Nubefact. Revisa la conexión e intenta de nuevo.");
+        }
+    }
+
+    /** Extrae el mensaje de error de la respuesta de Nubefact ({"errors": "...", "codigo": 20}). */
+    private static String motivoNubefact(String cuerpo) {
+        if (cuerpo == null || cuerpo.isBlank()) return "sin detalle";
+        try {
+            Map<String, Object> respuesta = new tools.jackson.databind.ObjectMapper().readValue(cuerpo,
+                    new tools.jackson.core.type.TypeReference<Map<String, Object>>() {
+                    });
+            Object errores = respuesta.get("errors");
+            Object codigo = respuesta.get("codigo");
+            String texto = errores != null ? errores.toString() : cuerpo;
+            return codigo != null ? texto + " (código " + codigo + ")" : texto;
+        } catch (Exception e) {
+            return cuerpo.length() > 200 ? cuerpo.substring(0, 200) : cuerpo;
         }
     }
 

@@ -126,27 +126,29 @@ public class PagoController {
         return service.listarPorCliente(idCliente);
     }
 
+    /**
+     * Cobro en caja: emite la boleta o factura en Nubefact y devuelve {comprobante, pdf}.
+     * Errores: 400 {mensaje} por datos inválidos, 502 {mensaje} si Nubefact no lo emitió.
+     */
     @GetMapping("/imprimir/{idPedido}/{idTipoComprobante}")
-    public ResponseEntity<String> imprimirComprobante(
+    public ResponseEntity<Map<String, String>> imprimirComprobante(
             @PathVariable Integer idPedido,
             @PathVariable Integer idTipoComprobante,
             @RequestParam(required = false) String ruc,
             @RequestParam(required = false) String razonSocial,
-            @RequestParam(required = false) String direccion) {
-
-        String pdfUrl;
+            @RequestParam(required = false) String direccion,
+            @RequestParam(required = false) String tipoDocumento,
+            @RequestParam(required = false) String documento,
+            @RequestParam(required = false) String nombre) {
         try {
-            pdfUrl = service.obtenerComprobanteUrl(idPedido, idTipoComprobante, ruc, razonSocial, direccion);
+            var emitido = service.emitirComprobanteEnCaja(idPedido, idTipoComprobante, ruc, razonSocial, direccion,
+                    tipoDocumento, documento, nombre);
+            return ResponseEntity.ok(Map.of("comprobante", emitido.numero(), "pdf", emitido.pdf()));
         } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+            return ResponseEntity.badRequest().body(Map.of("mensaje", e.getMessage()));
+        } catch (com.dliciasfastfood.services.FacturaService.ComprobanteNoEmitido e) {
+            LOG.warn("No se emitió el comprobante del pedido {}: {}", idPedido, e.getMessage());
+            return ResponseEntity.status(502).body(Map.of("mensaje", e.getMessage()));
         }
-
-        if (pdfUrl == null || pdfUrl.isEmpty()) {
-            LOG.warn("No se generó el comprobante para el pedido {}.", idPedido);
-            return ResponseEntity.status(500).body("No se pudo generar el comprobante.");
-        }
-
-        LOG.debug("Comprobante generado para el pedido {}.", idPedido);
-        return ResponseEntity.ok(pdfUrl);
     }
 }

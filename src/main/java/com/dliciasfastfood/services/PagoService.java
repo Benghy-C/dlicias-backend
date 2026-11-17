@@ -197,16 +197,58 @@ public class PagoService {
                 CorreoPlantilla.contraEntrega(pedido, pedido.getDetalles()));
     }
 
-    public String obtenerComprobanteUrl(Integer idPedido, Integer idTipoComprobante,
-            String ruc, String razonSocial, String direccion) {
+    /** Boletas de este monto o más deben llevar el documento del comprador (SUNAT). */
+    private static final double MONTO_BOLETA_CON_DOCUMENTO = 700.0;
+
+    public FacturaService.ComprobanteEmitido emitirComprobanteEnCaja(Integer idPedido, Integer idTipoComprobante,
+            String ruc, String razonSocial, String direccion,
+            String tipoDocumento, String documento, String nombre) {
         Pedido pedido = pedidoRepository.findById(idPedido)
-                .orElseThrow(() -> new RuntimeException("Pedido no encontrado"));
+                .orElseThrow(() -> new IllegalArgumentException("Pedido no encontrado."));
+        FacturaService.Adquirente boleta = null;
         if (Integer.valueOf(2).equals(idTipoComprobante)) {
             datosFacturaService.aplicar(pedido, datosFacturaService.validar(ruc, razonSocial, direccion));
             pedido = pedidoRepository.save(pedido);
+        } else {
+            boleta = adquirenteBoleta(pedido, tipoDocumento, documento, nombre);
         }
         List<DetallePedido> detalles = detallePedidoRepository.findByPedidoId(idPedido);
-        return facturaService.generarYRetornarUrl(pedido, detalles, idTipoComprobante);
+        return facturaService.emitirEnCaja(pedido, detalles, idTipoComprobante, boleta);
+    }
+
+    /**
+     * Comprador de la boleta según lo que ingresó el cajero. Sin documento se usa el del cliente registrado
+     * (o "Clientes varios"); SUNAT exige el documento cuando la boleta es de S/ 700 o más.
+     */
+    private FacturaService.Adquirente adquirenteBoleta(Pedido pedido, String tipoDocumento, String documento,
+            String nombre) {
+        String tipo = tipoDocumento == null ? "" : tipoDocumento.trim().toUpperCase();
+        String numero = documento == null ? "" : documento.trim().toUpperCase();
+        String denominacion = nombre == null ? "" : nombre.trim().replaceAll("\\s+", " ");
+        if (tipo.isEmpty() || "NINGUNO".equals(tipo) || numero.isEmpty()) {
+            boolean clienteConDocumento = pedido.getCliente() != null && pedido.getCliente().getNumeroDocumento() != null
+                    && !pedido.getCliente().getNumeroDocumento().isBlank();
+            double total = pedido.getTotalPedido() != null ? pedido.getTotalPedido() : 0;
+            if (!clienteConDocumento && total >= MONTO_BOLETA_CON_DOCUMENTO) {
+                throw new IllegalArgumentException("Para boletas de S/ 700 o más, SUNAT exige el DNI o CE del cliente.");
+            }
+            return null;
+        }
+        int tipoSunat;
+        if ("DNI".equals(tipo)) {
+            if (!numero.matches("\\d{8}")) throw new IllegalArgumentException("El DNI debe tener 8 dígitos.");
+            tipoSunat = 1;
+        } else if ("CE".equals(tipo)) {
+            if (!numero.matches("[A-Z0-9]{8,12}")) {
+                throw new IllegalArgumentException("El carné de extranjería debe tener entre 8 y 12 caracteres.");
+            }
+            tipoSunat = 4;
+        } else {
+            throw new IllegalArgumentException("Tipo de documento no válido.");
+        }
+        if (denominacion.length() < 3) throw new IllegalArgumentException("Escribe el nombre del cliente.");
+        if (denominacion.length() > 100) denominacion = denominacion.substring(0, 100);
+        return new FacturaService.Adquirente(tipoSunat, numero, denominacion);
     }
 
     public List<Pago> listar() {
