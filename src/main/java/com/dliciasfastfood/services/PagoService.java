@@ -45,6 +45,8 @@ public class PagoService {
 
     private final DatosFacturaService datosFacturaService;
 
+    private final CajaTurnoService cajaTurno;
+
     public PagoService(PagoRepository pagoRepository,
             PedidoRepository pedidoRepository,
             TipoPagoRepository tipoPagoRepository,
@@ -54,8 +56,10 @@ public class PagoService {
             FacturaService facturaService,
             PedidoRealtimeService pedidoRealtimeService,
             NiubizClient niubiz,
-            DatosFacturaService datosFacturaService) {
+            DatosFacturaService datosFacturaService,
+            CajaTurnoService cajaTurno) {
         this.datosFacturaService = datosFacturaService;
+        this.cajaTurno = cajaTurno;
         this.pagoRepository = pagoRepository;
         this.pedidoRepository = pedidoRepository;
         this.tipoPagoRepository = tipoPagoRepository;
@@ -200,11 +204,28 @@ public class PagoService {
     /** Boletas de este monto o más deben llevar el documento del comprador (SUNAT). */
     private static final double MONTO_BOLETA_CON_DOCUMENTO = 700.0;
 
+    /** Cobro en caja: emite (o reutiliza) el comprobante y registra el cobro en el turno abierto. */
+    public FacturaService.ComprobanteEmitido cobrarEnCaja(Integer idPedido, Integer idTipoComprobante,
+            String ruc, String razonSocial, String direccion,
+            String tipoDocumento, String documento, String nombre, Integer idTipoPago, String usuario) {
+        FacturaService.ComprobanteEmitido emitido = emitirComprobanteEnCaja(idPedido, idTipoComprobante, ruc,
+                razonSocial, direccion, tipoDocumento, documento, nombre);
+        double total = pedidoRepository.findById(idPedido).map(p -> p.getTotalPedido() == null ? 0 : p.getTotalPedido())
+                .orElse(0.0);
+        cajaTurno.registrarCobro(idPedido, idTipoPago, java.math.BigDecimal.valueOf(total), emitido.numero(),
+                emitido.pdf(), usuario);
+        return emitido;
+    }
+
     public FacturaService.ComprobanteEmitido emitirComprobanteEnCaja(Integer idPedido, Integer idTipoComprobante,
             String ruc, String razonSocial, String direccion,
             String tipoDocumento, String documento, String nombre) {
         Pedido pedido = pedidoRepository.findById(idPedido)
                 .orElseThrow(() -> new IllegalArgumentException("Pedido no encontrado."));
+        // Un pedido lleva un solo comprobante: si ya se emitió (por ejemplo, al pagar en la web), se reutiliza.
+        if (pedido.getComprobanteNumero() != null && !pedido.getComprobanteNumero().isBlank()) {
+            return new FacturaService.ComprobanteEmitido(pedido.getComprobanteNumero(), pedido.getComprobanteUrl(), true);
+        }
         FacturaService.Adquirente boleta = null;
         if (Integer.valueOf(2).equals(idTipoComprobante)) {
             datosFacturaService.aplicar(pedido, datosFacturaService.validar(ruc, razonSocial, direccion));

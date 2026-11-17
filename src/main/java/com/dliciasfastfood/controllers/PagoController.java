@@ -139,11 +139,15 @@ public class PagoController {
             @RequestParam(required = false) String direccion,
             @RequestParam(required = false) String tipoDocumento,
             @RequestParam(required = false) String documento,
-            @RequestParam(required = false) String nombre) {
+            @RequestParam(required = false) String nombre,
+            @RequestParam(required = false) Integer metodoPago,
+            java.security.Principal usuario) {
         try {
-            var emitido = service.emitirComprobanteEnCaja(idPedido, idTipoComprobante, ruc, razonSocial, direccion,
-                    tipoDocumento, documento, nombre);
-            return ResponseEntity.ok(Map.of("comprobante", emitido.numero(), "pdf", emitido.pdf()));
+            var emitido = service.cobrarEnCaja(idPedido, idTipoComprobante, ruc, razonSocial, direccion,
+                    tipoDocumento, documento, nombre, metodoPago, usuario == null ? null : usuario.getName());
+            return ResponseEntity.ok(Map.of("comprobante", emitido.numero(),
+                    "pdf", emitido.pdf() == null ? "" : emitido.pdf(),
+                    "yaExistia", String.valueOf(emitido.yaExistia())));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of("mensaje", e.getMessage()));
         } catch (com.dliciasfastfood.services.FacturaService.ComprobanteNoEmitido e) {

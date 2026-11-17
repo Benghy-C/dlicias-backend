@@ -45,8 +45,11 @@ public class FacturaService {
     public record Adquirente(int tipoSunat, String numero, String nombre) {
     }
 
-    /** Comprobante emitido: número (BBB1-000123) y enlace al PDF en Nubefact. */
-    public record ComprobanteEmitido(String numero, String pdf) {
+    /** Comprobante emitido: número (BBB1-000123), enlace al PDF y si ya existía antes de este cobro. */
+    public record ComprobanteEmitido(String numero, String pdf, boolean yaExistia) {
+        public ComprobanteEmitido(String numero, String pdf) {
+            this(numero, pdf, false);
+        }
     }
 
     /** Nubefact no emitió el comprobante; el mensaje explica el motivo para mostrarlo al cajero. */
@@ -88,6 +91,11 @@ public class FacturaService {
             String metodoPago) {
 
         LOG.debug("Iniciando la generación del comprobante para el pedido {}.", pedido.getId());
+        if (yaTieneComprobante(pedido)) {
+            LOG.info("El pedido {} ya tiene el comprobante {}; no se emite otro.", pedido.getId(),
+                    pedido.getComprobanteNumero());
+            return;
+        }
         Integer codigoNubefact;
         String serie;
 
@@ -379,6 +387,14 @@ public class FacturaService {
             LOG.warn("Falló la emisión del comprobante en Nubefact ({}: {}).", e.getClass().getSimpleName(), e.getMessage());
             throw new ComprobanteNoEmitido("No se pudo conectar con Nubefact. Revisa la conexión e intenta de nuevo.");
         }
+    }
+
+    /** Un pedido lleva un solo comprobante: se revisa en la base por si se emitió en otro momento (web, entrega). */
+    private boolean yaTieneComprobante(Pedido pedido) {
+        if (pedido.getComprobanteNumero() != null && !pedido.getComprobanteNumero().isBlank()) return true;
+        return pedidoRepository.findById(pedido.getId())
+                .map(p -> p.getComprobanteNumero() != null && !p.getComprobanteNumero().isBlank())
+                .orElse(false);
     }
 
     /** Extrae el mensaje de error de la respuesta de Nubefact ({"errors": "...", "codigo": 20}). */

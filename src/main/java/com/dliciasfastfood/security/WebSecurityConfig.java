@@ -90,6 +90,7 @@ public class WebSecurityConfig {
                                                 "/pagos/niubiz/finalizar").permitAll()
                                         // "/horario" (estado público) se permite arriba; la configuración es solo del administrador.
                                         .requestMatchers("/horario/**").hasAuthority(ADMINISTRADOR)
+                                        .requestMatchers("/caja/**").hasAnyAuthority(ADMINISTRADOR, CAJERO)
                                         .requestMatchers(HttpMethod.GET, "/productos/*/movimientos").hasAuthority(ADMINISTRADOR)
                                         .requestMatchers(HttpMethod.GET, "/productos", "/productos/**",
                                                 "/categorias/listarCategoria", "/tipos/pagos", "/tipos/comprobantes").permitAll()
