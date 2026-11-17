@@ -107,6 +107,8 @@ public class WebSecurityConfig {
                                                 "/pagos/niubiz/confirmar").hasAuthority("CLIENTE")
                                         .requestMatchers(HttpMethod.GET, "/comprobantes/ruc/**")
                                                 .hasAnyAuthority("CLIENTE", CAJERO, ADMINISTRADOR)
+                                        .requestMatchers(HttpMethod.GET, "/comprobantes/dni/**")
+                                                .hasAnyAuthority(CAJERO, ADMINISTRADOR)
                                         .requestMatchers("/clientes").hasAuthority(ADMINISTRADOR)
                                         .requestMatchers("/clientes/*", "/pedidos/cancelar/**", "/pagos/porCliente/**")
                                                 .hasAnyAuthority("CLIENTE", ADMINISTRADOR, CAJERO)

@@ -76,6 +76,34 @@ public class DatosFacturaService {
         return new DatosFactura(numero, razonSocial, direccion);
     }
 
+    /**
+     * Consulta un DNI en RENIEC (Decolecta) para emitir una boleta a nombre del cliente.
+     * Devuelve el nombre completo tal como figura en RENIEC.
+     */
+    public String nombreDni(String dni) {
+        String numero = dni == null ? "" : dni.replaceAll("\\D", "");
+        if (!numero.matches("\\d{8}")) {
+            throw new IllegalArgumentException("El DNI debe tener 8 dígitos.");
+        }
+        Map<String, Object> respuesta = consultaDocumento.consultarDocumento("DNI", numero);
+        if (!Boolean.TRUE.equals(respuesta.get("valido"))) {
+            Object mensaje = respuesta.get("mensaje");
+            throw new IllegalArgumentException(mensaje != null ? mensaje.toString() : "No se pudo validar el DNI.");
+        }
+        Map<?, ?> datos = respuesta.get("data") instanceof Map<?, ?> mapa ? mapa : Map.of();
+        // Decolecta devuelve full_name; por si acaso se arma con los nombres y apellidos.
+        String compuesto = String.join(" ", java.util.stream.Stream.of(
+                primero(texto(datos, "first_name"), texto(datos, "nombres")),
+                primero(texto(datos, "first_last_name"), texto(datos, "apellido_paterno"), texto(datos, "apellidoPaterno")),
+                primero(texto(datos, "second_last_name"), texto(datos, "apellido_materno"), texto(datos, "apellidoMaterno")))
+                .filter(java.util.Objects::nonNull).toList()).trim();
+        String nombre = primero(texto(datos, "full_name"), texto(datos, "nombre_completo"), compuesto.isEmpty() ? null : compuesto);
+        if (nombre == null) {
+            throw new IllegalArgumentException("RENIEC no devolvió el nombre del DNI " + numero + ".");
+        }
+        return nombre.replaceAll("\\s+", " ");
+    }
+
     public void aplicar(Pedido pedido, DatosFactura datos) {
         pedido.setRucFactura(datos.ruc());
         pedido.setRazonSocialFactura(datos.razonSocial());

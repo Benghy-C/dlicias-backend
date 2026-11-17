@@ -40,4 +40,22 @@ public class ComprobanteController {
             return ResponseEntity.badRequest().body(Map.of("mensaje", e.getMessage()));
         }
     }
+
+    /** Consulta un DNI en RENIEC para la boleta (caja). Sin servicio configurado, el nombre se escribe a mano. */
+    @GetMapping("/dni/{dni}")
+    public ResponseEntity<Object> consultarDni(@PathVariable String dni) {
+        try {
+            String numero = dni == null ? "" : dni.replaceAll("\\D", "");
+            if (!datosFactura.consultaDisponible()) {
+                if (!numero.matches("\\d{8}")) {
+                    return ResponseEntity.badRequest().body(Map.of("mensaje", "El DNI debe tener 8 dígitos."));
+                }
+                return ResponseEntity.ok(Map.of("dni", numero, "consultaDisponible", false));
+            }
+            return ResponseEntity.ok(Map.of("dni", numero, "nombre", datosFactura.nombreDni(numero),
+                    "consultaDisponible", true));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("mensaje", e.getMessage()));
+        }
+    }
 }
