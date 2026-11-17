@@ -58,7 +58,16 @@ public class PagoController {
     public Map<String, Object> iniciarPagoNiubiz(@PathVariable Integer idPedido,
             jakarta.servlet.http.HttpServletRequest request) {
         accesoCliente.verificarPedido(idPedido);
-        return service.crearSesionNiubiz(idPedido, request.getRemoteAddr());
+        return service.crearSesionNiubiz(idPedido, ipCliente(request));
+    }
+
+    /** Detrás del proxy de Railway, la IP real del cliente (la que Niubiz usa en su antifraude) va en X-Forwarded-For. */
+    private static String ipCliente(jakarta.servlet.http.HttpServletRequest request) {
+        String reenviada = request.getHeader("X-Forwarded-For");
+        if (reenviada != null && !reenviada.isBlank()) {
+            return reenviada.split(",")[0].trim();
+        }
+        return request.getRemoteAddr();
     }
 
     @PostMapping("/niubiz/confirmar")
